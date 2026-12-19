@@ -1,5 +1,6 @@
 [project]
 site_name = "Accord"
+site_url = "https://frrazer.github.io/accord/"
 repo_url = "https://github.com/frrazer/accord"
 repo_name = "frrazer/accord"
 site_description = "Server-side Roblox profiles, autosaving, and recoverable transactions with Accord."
