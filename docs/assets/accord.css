@@ -213,6 +213,166 @@ body:has(.home) .md-grid { max-width: 1200px; }
 .home .home-links a:hover { color: var(--accent); }
 .home-links a:last-child { margin-left: auto; }
 .home-links svg { width: 15px; height: 15px; }
+.flow { padding-bottom: 64px; }
+.home .flow h2 { margin: 0 0 8px; font-size: 30px; font-weight: 650; letter-spacing: -.04em; }
+.flow > p { margin: 0 0 26px; color: var(--muted); font-size: 16px; }
+.stage {
+  display: grid;
+  grid-template-columns: 1fr minmax(18px, 110px) 1.2fr minmax(18px, 110px) 1fr;
+  align-items: center;
+  padding: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px 15px 0 0;
+}
+.node {
+  padding: 18px 20px;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.node small { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 540; }
+.node small svg { width: 15px; height: 15px; flex: none; }
+.who { display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 15px; font-weight: 600; }
+.lock { display: flex; color: var(--accent); }
+.lock svg { width: 14px; height: 14px; }
+.coins { display: inline-grid; font-variant-numeric: tabular-nums; }
+.coins i { grid-area: 1 / 1; font-style: normal; opacity: 0; }
+.coins i:last-child { opacity: 1; }
+.server .coins { font-size: 38px; font-weight: 680; letter-spacing: -.04em; line-height: 1.2; }
+.node em { display: block; height: 20px; font-style: normal; font-size: 12px; color: var(--accent); }
+.dirty { opacity: 0; }
+.row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.row .coins i { text-align: right; font-weight: 600; }
+.row::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 0 14px #4f6dff55;
+  opacity: 0;
+}
+
+.decision {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3fbf7f;
+}
+.decision svg { width: 15px; height: 15px; flex: none; }
+.wire { position: relative; border-top: 2px dashed var(--border); }
+.wb { transform: scaleX(-1); }
+.wire span {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  opacity: 0;
+}
+.home .steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 15px 15px;
+  overflow: hidden;
+}
+.home .steps > div { position: relative; margin: 0; padding: 22px 24px 24px; border-top: 2px solid var(--border); }
+.steps > div + div { border-left: 1px solid var(--border); }
+.steps > div::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.steps strong { display: block; font-size: 16px; font-weight: 620; letter-spacing: -.02em; }
+.steps span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .flow *, .flow *::before, .flow *::after { animation: 16s linear infinite; }
+  .as i:nth-child(1) { animation-name: as1; }
+  .as i:nth-child(2) { animation-name: as2; }
+  .as i:nth-child(3), .bs i:nth-child(2) { animation-name: late; }
+  .ad i:nth-child(1) { animation-name: ad1; }
+  .ad i:nth-child(2) { animation-name: ad2; }
+  .ad i:nth-child(3), .bd i:nth-child(2) { animation-name: applied; }
+  .bs i:nth-child(1) { animation-name: bs1; }
+  .bd i:nth-child(1) { animation-name: bd1; }
+  .lock { animation-name: lock; }
+  .dirty { animation-name: dirty; }
+  .row::after { animation-name: reserved; }
+  .decision { animation-name: decision; }
+  .wa span { animation-name: dot-a; }
+  .wb span { animation-name: dot-b; }
+  .steps > div:nth-child(1) { animation-name: step1; }
+  .steps > div:nth-child(2) { animation-name: step2; }
+  .steps > div:nth-child(3) { animation-name: step3; }
+  .steps > div:nth-child(4) { animation-name: step4; }
+  .steps > div:nth-child(1)::before { animation-name: bar1; }
+  .steps > div:nth-child(2)::before { animation-name: bar2; }
+  .steps > div:nth-child(3)::before { animation-name: bar3; }
+  .steps > div:nth-child(4)::before { animation-name: bar4; }
+}
+@keyframes as1 { 0%, 24% { opacity: 1; } 25%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes as2 { 0%, 24% { opacity: 0; } 25%, 73% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes late { 0%, 73% { opacity: 0; } 74%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes ad1 { 0%, 39% { opacity: 1; } 40%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes ad2 { 0%, 39% { opacity: 0; } 40%, 65% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes applied { 0%, 65% { opacity: 0; } 66%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes bs1 { 0%, 73% { opacity: 1; } 74%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes bd1 { 0%, 65% { opacity: 1; } 66%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes lock { 0%, 7% { opacity: 0; } 9%, 89% { opacity: 1; } 91%, 100% { opacity: 0; } }
+@keyframes dirty { 0%, 24% { opacity: 0; } 25%, 39% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes reserved { 0%, 52% { opacity: 0; } 54%, 65% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes decision { 0%, 59% { opacity: 0; } 61%, 81% { opacity: 1; } 83%, 100% { opacity: 0; } }
+@keyframes dot-a {
+  0% { left: 0; opacity: 1; } 8% { left: 100%; opacity: 1; } 8.5% { left: 100%; opacity: 0; }
+  32.5% { left: 0; opacity: 0; } 33% { left: 0; opacity: 1; } 40% { left: 100%; opacity: 1; } 40.5% { left: 100%; opacity: 0; }
+  46.5% { left: 0; opacity: 0; } 47% { left: 0; opacity: 1; } 53% { left: 100%; opacity: 1; } 53.5%, 67.5% { left: 100%; opacity: 0; }
+  68% { left: 100%; opacity: 1; } 74% { left: 0; opacity: 1; } 74.5%, 83.5% { left: 0; opacity: 0; }
+  84% { left: 0; opacity: 1; } 90% { left: 100%; opacity: 1; } 90.5% { left: 100%; opacity: 0; }
+  99.5% { left: 0; opacity: 0; } 100% { left: 0; opacity: 1; }
+}
+@keyframes dot-b {
+  0% { left: 0; opacity: 1; } 8% { left: 100%; opacity: 1; } 8.5%, 67.5% { left: 100%; opacity: 0; }
+  68% { left: 100%; opacity: 1; } 74% { left: 0; opacity: 1; } 74.5%, 83.5% { left: 0; opacity: 0; }
+  84% { left: 0; opacity: 1; } 90% { left: 100%; opacity: 1; } 90.5% { left: 100%; opacity: 0; }
+  99.5% { left: 0; opacity: 0; } 100% { left: 0; opacity: 1; }
+}
+@keyframes step1 { 0%, 21% { opacity: 1; } 23%, 98% { opacity: .45; } 100% { opacity: 1; } }
+@keyframes step2 { 0%, 21% { opacity: .45; } 23%, 44% { opacity: 1; } 46%, 100% { opacity: .45; } }
+@keyframes step3 { 0%, 44% { opacity: .45; } 46%, 81% { opacity: 1; } 83%, 100% { opacity: .45; } }
+@keyframes step4 { 0%, 81% { opacity: .45; } 83%, 98% { opacity: 1; } 100% { opacity: .45; } }
+@keyframes bar1 { 0% { transform: scaleX(0); } 22% { transform: scaleX(1); } 22.01%, 100% { transform: scaleX(0); } }
+@keyframes bar2 { 0%, 22% { transform: scaleX(0); } 45% { transform: scaleX(1); } 45.01%, 100% { transform: scaleX(0); } }
+@keyframes bar3 { 0%, 45% { transform: scaleX(0); } 82% { transform: scaleX(1); } 82.01%, 100% { transform: scaleX(0); } }
+@keyframes bar4 { 0%, 82% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 @media (max-width: 65em) {
   .md-header .md-header__topic { display: none; }
   .guides { gap: 12px; }
@@ -235,6 +395,24 @@ body:has(.home) .md-grid { max-width: 1200px; }
   .guides { grid-template-columns: 1fr; }
   .home .guides a { padding: 20px 22px; }
   .guides strong { margin: 10px 0 3px; }
+  .flow { padding-bottom: 40px; }
+  .home .flow h2 { font-size: 25px; }
+  .stage { padding: 16px 12px; grid-template-columns: 1fr 16px 1.2fr 16px 1fr; }
+  .node small { white-space: nowrap; }
+  .row { gap: 6px; }
+  .wire span { width: 6px; height: 6px; margin: -3px; }
+  .node { padding: 11px 10px; }
+  .node small { font-size: 11px; gap: 4px; }
+  .node small svg { width: 12px; height: 12px; }
+  .who { margin-top: 10px; font-size: 13px; }
+  .server .coins { font-size: 26px; }
+  .node em { font-size: 10px; height: 16px; white-space: nowrap; }
+  .row { padding: 6px 8px; font-size: 12px; margin-top: 7px; }
+  .decision { font-size: 10.5px; gap: 3px; white-space: nowrap; }
+  .decision svg { width: 12px; height: 12px; }
+  .home .steps { grid-template-columns: 1fr 1fr; }
+  .home .steps > div { padding: 16px; }
+  .steps > div:nth-child(3) { border-left: 0; }
   .home-links { gap: 12px 20px; }
   .home-links a:last-child { margin-left: 0; }
 }

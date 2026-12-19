@@ -18,6 +18,38 @@
     </div>
     <div class="diagram" aria-hidden="true">{% include "partials/stack.svg" %}</div>
   </section>
+  <section class="flow" aria-labelledby="flow-title">
+    <h2 id="flow-title">How it works</h2>
+    <p>Two players on different servers, one DataStore, and a trade that either fully happens or doesn’t.</p>
+    <div class="stage" role="img" aria-label="Animation: each server locks its player’s profile, edits autosave to the DataStore, a trade reserves both profiles and commits once, then the locks are released.">
+      <div class="node server">
+        <small>{% include ".icons/lucide/server.svg" %} Server A</small>
+        <div class="who"><span class="lock">{% include ".icons/lucide/lock.svg" %}</span> Alice</div>
+        <div class="coins as"><i>90</i><i>100</i><i>75</i></div>
+        <em><span class="dirty">unsaved edit</span></em>
+      </div>
+      <div class="wire wa"><span></span></div>
+      <div class="node store">
+        <small>{% include ".icons/lucide/database.svg" %} DataStore</small>
+        <div class="row"><span>Alice</span><span class="coins ad"><i>90</i><i>100</i><i>75</i></span></div>
+        <div class="row"><span>Bob</span><span class="coins bd"><i>40</i><i>65</i></span></div>
+        <div class="decision">{% include ".icons/lucide/check.svg" %} Trade committed</div>
+      </div>
+      <div class="wire wb"><span></span></div>
+      <div class="node server">
+        <small>{% include ".icons/lucide/server.svg" %} Server B</small>
+        <div class="who"><span class="lock">{% include ".icons/lucide/lock.svg" %}</span> Bob</div>
+        <div class="coins bs"><i>40</i><i>65</i></div>
+        <em></em>
+      </div>
+    </div>
+    <div class="steps">
+      <div><strong>Lock</strong><span>Each server claims its player’s profile, so no other server can write to it.</span></div>
+      <div><strong>Autosave</strong><span>Your game edits data in memory. Accord saves it in the background.</span></div>
+      <div><strong>Trade</strong><span>Both profiles are reserved, one decision is recorded, then both update.</span></div>
+      <div><strong>Release</strong><span>When a player leaves, Accord saves and frees the lock.</span></div>
+    </div>
+  </section>
   <nav class="guides" aria-label="Guides">
     <a href="{{ 'guides/profiles.html' | url }}">
       {% include ".icons/lucide/users-round.svg" %}
