@@ -1,0 +1,28 @@
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Main">
+    <label class="md-header__button md-icon" for="__drawer">
+      {% include ".icons/lucide/menu.svg" %}
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <a class="brand" href="{{ nav.homepage.url | url }}" data-md-component="logo">
+      {% include "partials/logo.html" %}{{ config.site_name }}
+    </a>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__topic" data-md-component="header-topic">
+        <a href="{{ 'quickstart.html' | url }}">Docs</a>
+        <a href="{{ 'reference/profiles.html' | url }}">API reference</a>
+        <a href="{{ 'operations/testing.html' | url }}">Benchmarks</a>
+      </div>
+    </div>
+    <label class="md-header__button md-icon" for="__search">
+      {% include ".icons/lucide/search.svg" %}
+      <span class="md-visually-hidden">Search</span>
+    </label>
+    {% include "partials/search.html" %}
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+    <div class="md-header__source">
+      {% include "partials/source.html" %}
+    </div>
+  </nav>
+</header>

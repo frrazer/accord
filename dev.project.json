@@ -1,0 +1,23 @@
+{
+  "name": "AccordDev",
+  "tree": {
+    "$className": "DataModel",
+    "ServerStorage": {
+      "Accord": { "$path": "src" },
+      "UnitTest": {
+        "$className": "Folder",
+        "RunUnitTest": { "$path": "tests/RunUnitTest.luau" },
+        "Fake": { "$path": "tests/Fake.luau" },
+        "Harness": { "$path": "tests/Harness.luau" },
+        "Simulation": { "$path": "tests/Simulation.luau" },
+        "Cases": { "$path": "tests/Cases" }
+      }
+    },
+    "ServerScriptService": {
+      "UnitTestRunner": {
+        "$path": "tests/UnitTestRunner.server.luau",
+        "$properties": { "Disabled": true }
+      }
+    }
+  }
+}

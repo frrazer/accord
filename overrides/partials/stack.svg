@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" fill="none">
+  <defs>
+    <pattern id="grid" width="80" height="40" patternUnits="userSpaceOnUse">
+      <path d="m0 0 80 40m0-40L0 40" stroke="currentColor" stroke-width=".7" opacity=".35"/>
+      <circle cx="40" cy="20" r="1.35" fill="currentColor"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".36" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edges"><ellipse cx="300" cy="230" rx="307" ry="230" fill="url(#fade)"/></mask>
+    <linearGradient id="top" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#b4dcff"/>
+      <stop offset=".28" stop-color="#6a9aff"/>
+      <stop offset=".72" stop-color="#3f5bf5"/>
+      <stop offset="1" stop-color="#2633cc"/>
+    </linearGradient>
+    <linearGradient id="wall">
+      <stop stop-color="#253da1"/>
+      <stop offset=".04" stop-color="#142478"/>
+      <stop offset=".46" stop-color="#2c4cc9"/>
+      <stop offset=".5" stop-color="#557bff"/>
+      <stop offset=".54" stop-color="#1f32af"/>
+      <stop offset=".95" stop-color="#0c1861"/>
+      <stop offset="1" stop-color="#304bc5"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#8abaff"/>
+      <stop offset=".25" stop-color="#4167fa"/>
+      <stop offset=".5" stop-color="#bcf2ff"/>
+      <stop offset=".75" stop-color="#4364ff"/>
+      <stop offset="1" stop-color="#91c1ff"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="halo" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="29"/>
+    </filter>
+    <path id="plate" d="M-142-8-16-71Q0-79 16-71L142-8Q158 0 142 8L16 71Q0 79-16 71L-142 8Q-158 0-142-8Z"/>
+    <g id="module">
+      <path d="M-150 0V25Q-150 30-142 34L-16 97Q0 105 16 97L142 34Q150 30 150 25V0Z" fill="url(#wall)" stroke="#678fff" stroke-width="1.2"/>
+      <use href="#plate" fill="#162477" stroke="url(#rim)" stroke-width="2"/>
+      <path d="M-149 3Q-149 7-142 11L-16 74Q0 82 16 74L142 11Q149 7 149 3" stroke="#75d6ff" stroke-width="5" filter="url(#glow)"/>
+      <path d="M-150 1Q-150 5-142 9L-16 72Q0 80 16 72L142 9Q150 5 150 1" stroke="url(#rim)" stroke-width="2"/>
+      <path d="m-128 29 24 12" stroke="#83d6ff" stroke-linecap="round" stroke-width="3"/>
+      <path d="m-97 44 3 1.5m6 3 3 1.5" stroke="#80acff" stroke-linecap="round" stroke-width="3"/>
+      <path d="m96 45 32-16" stroke="#0b1349" stroke-dasharray="2 3" stroke-width="8"/>
+    </g>
+    <g id="node" stroke-linejoin="round">
+      <path d="m-19 0 19-10L19 0 0 10Z" fill="#87adff" stroke="#b7daff"/>
+      <path d="M-19 0v21L0 31V10Z" fill="#365fe6" stroke="#749fff"/>
+      <path d="M19 0v21L0 31V10Z" fill="#182e99" stroke="#749fff"/>
+    </g>
+    <g id="wires" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m300 300-180-90V110l-48-24m228 234L80 210l-60 30m280 100-160-80-80 40m240 60-120-60-80 40m200 40-80-40-100 50" stroke="currentColor" opacity=".8"/>
+      <path d="m300 320L80 210l-20 10m60-57v-53m36 202-56 28" stroke="#668aff" stroke-width="1.6"/>
+      <circle cx="60" cy="220" r="3.5" fill="#a6daff"/>
+      <circle cx="156" cy="312" r="3" fill="#88b8ff"/>
+      <use href="#node" x="120" y="89"/>
+      <use href="#node" x="100" y="319"/>
+    </g>
+  </defs>
+  <rect width="600" height="460" fill="url(#grid)" mask="url(#edges)"/>
+  <use href="#wires"/>
+  <use href="#wires" transform="translate(600) scale(-1 1)"/>
+  <path d="M150 143v162m300-162v162M300 24v70m0 264v66" stroke="currentColor" stroke-dasharray="4 5"/>
+  <g transform="translate(300 141)">
+    <use href="#plate" y="170" fill="#203cff" opacity=".48" filter="url(#halo)"/>
+    <use href="#module" y="116"/>
+    <use href="#plate" y="110" stroke="#509cff" stroke-width="7" filter="url(#glow)"/>
+    <use href="#module" y="58"/>
+    <use href="#plate" y="52" stroke="#509cff" stroke-width="7" filter="url(#glow)"/>
+    <use href="#module"/>
+    <use href="#plate" fill="url(#top)" stroke="#bedaff" stroke-width="1.5"/>
+    <use href="#plate" transform="scale(.89)" stroke="#d8f1ff" opacity=".45"/>
+    <g transform="matrix(2.1 1.05 -2.1 1.05 0 -48)">
+      <path fill="#fff" d="M1 34 17 5h7L10 34zm14 0 5-10 5 10zm7-15 4.5-9L40 34h-9z"/>
+    </g>
+  </g>
+</svg>

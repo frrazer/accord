@@ -1,0 +1,303 @@
+--!strict
+
+local Decisions = require("./Decisions")
+local Handoff = require("./Handoff")
+local Messages = require("./Messages")
+local Records = require("./Records")
+local Types = require("./Types")
+local Validation = require("./Validation")
+
+local Profiles = {}
+
+local function notify(callback: (string) -> (), reason: string)
+	local ok, failure = pcall(function()
+		callback(reason)
+		return true
+	end)
+	if not ok then
+		warn("Accord session listener failed", failure)
+	end
+end
+
+function Profiles.Finish(state: Types.State, entry: Types.Managed, reason: string)
+	if entry._endReason then
+		return
+	end
+	entry._endReason = reason
+	entry._handler = nil
+	local profile = entry._profile
+	if state._profiles[profile.Key] == entry then
+		state._profiles[profile.Key] = nil
+	end
+	state._tokens[profile.Token] = nil
+	if state._held[profile.Key] == profile.Token then
+		state._held[profile.Key] = nil
+		state._cache[profile.Key] = nil
+	end
+	for callback in pairs(entry._listeners) do
+		local defer = state._backend.Defer
+		if defer then
+			defer(function()
+				notify(callback, reason)
+			end)
+		else
+			notify(callback, reason)
+		end
+	end
+	table.clear(entry._listeners)
+end
+
+local function reconcile(data: Types.Profile, template: Types.Profile)
+	for key, value in pairs(template) do
+		if type(key) == "string" then
+			if data[key] == nil then
+				data[key] = Validation.Copy(value)
+			elseif type(value) == "table" and type(data[key]) == "table" then
+				reconcile(data[key], value)
+			end
+		end
+	end
+end
+
+function Profiles.IsDirty(entry: Types.Managed): boolean
+	return not Handoff.Matches(entry._baseline, entry._profile.Data)
+end
+
+local function refresh(state: Types.State, entry: Types.Managed, discard: boolean): (boolean, string?)
+	local profile = entry._profile
+	local before = if discard then Validation.Copy(profile.Data) else entry._baseline
+	local row, reason = Decisions.Snapshot(state, profile.Key)
+	if not row then
+		return false, reason
+	end
+	if
+		not row.Owner
+		or row.Owner.Token ~= profile.Token
+		or not Records.IsActive(row, state._backend.Now())
+	then
+		return false, "SessionLost"
+	end
+	if not Handoff.Matches(before, profile.Data) then
+		return false, "Conflict"
+	end
+	if discard or row.Version ~= entry._version then
+		local copy = Validation.Copy(row.Data)
+		table.clear(profile.Data)
+		for key, value in pairs(copy) do
+			profile.Data[key] = value
+		end
+		entry._baseline = Validation.Copy(row.Data)
+		entry._version = row.Version
+	end
+	return true, nil
+end
+
+local function save(state: Types.State, entry: Types.Managed, closing: boolean): (boolean, string?)
+	local profile = entry._profile
+	local dirty = Profiles.IsDirty(entry)
+	if not dirty and not closing then
+		return refresh(state, entry, false)
+	end
+	local snapshot = if dirty then Validation.Copy(profile.Data) else nil
+	local marker = state._backend.Guid()
+	local reason = "SessionLost"
+	local function write(row: any)
+		reason = "SessionLost"
+		if
+			not row
+			or not row.Owner
+			or row.Owner.Token ~= profile.Token
+			or not Records.IsActive(row, state._backend.Now())
+		then
+			return nil
+		end
+		if dirty then
+			if row.Pending or row.Version ~= entry._version then
+				reason = if row.Pending then "Busy" else "Conflict"
+				return nil
+			end
+			row.Data = snapshot
+			row.Version += 1
+			row.LastUpdate = marker
+		end
+		if closing then
+			row.Owner = nil
+		end
+		return row
+	end
+	local row = Records.Update(state, profile.Key, write, closing)
+	if reason == "Busy" and row and row.Pending and row.LastUpdate ~= marker then
+		local decision = Decisions.Resolve(state, row)
+		if decision and decision.Status ~= "Preparing" then
+			row = Records.Update(state, profile.Key, write, closing)
+		end
+	end
+	if row and dirty and row.LastUpdate == marker then
+		entry._baseline = snapshot
+		entry._version = row.Version
+		return true, nil
+	end
+	if closing and not dirty and row and not row.Owner then
+		return true, nil
+	end
+	return false, reason
+end
+
+local function run(
+	state: Types.State,
+	entry: Types.Managed,
+	operation: string,
+	discard: boolean?
+): (boolean, string?)
+	if entry._endReason then
+		return false, entry._endReason
+	end
+	if entry._busy then
+		return false, "Busy"
+	end
+	local closing = operation == "Close"
+	entry._busy = true
+	entry._ending = closing
+	local ok, success, reason = pcall(function(): (boolean, string?)
+		if operation == "Refresh" then
+			return refresh(state, entry, discard == true)
+		end
+		return save(state, entry, closing)
+	end)
+	entry._busy = false
+	entry._ending = false
+	if not ok then
+		error(success, 0)
+	end
+	if success and closing then
+		Profiles.Finish(state, entry, "Closed")
+	elseif reason == "SessionLost" then
+		Profiles.Finish(state, entry, reason)
+	end
+	return success, reason
+end
+
+function Profiles.Attach(
+	state: Types.State,
+	key: string,
+	row: Types.Record,
+	template: Types.Profile
+): Types.ProfileSession
+	local owner = assert(row.Owner)
+	local token = owner.Token
+	local profile = { Key = key, Token = token, Data = Validation.Copy(row.Data) } :: Types.ProfileSession
+	local entry: Types.Managed = {
+		_profile = profile,
+		_expires = owner.Expires,
+		_nextSave = state._backend.Now() + state._autoSave,
+		_version = row.Version,
+		_baseline = Validation.Copy(row.Data),
+		_busy = false,
+		_ending = false,
+		_listeners = {},
+	}
+	function profile.IsActive(_self: Types.ProfileSession)
+		return not entry._ending
+			and not entry._draining
+			and not entry._endReason
+			and state._tokens[token] == key
+			and state._backend.Now() < entry._expires
+	end
+	function profile.Reconcile(_self: Types.ProfileSession)
+		assert(profile:IsActive(), "inactive session")
+		reconcile(profile.Data, template)
+	end
+	function profile.SaveAsync(_self: Types.ProfileSession)
+		return run(state, entry, "Save")
+	end
+	function profile.RefreshAsync(_self: Types.ProfileSession, discard: boolean?)
+		return run(state, entry, "Refresh", discard)
+	end
+	function profile.EndSessionAsync(_self: Types.ProfileSession)
+		return run(state, entry, "Close")
+	end
+	function profile.OnMessage(_self: Types.ProfileSession, handler: Types.MessageHandler)
+		return Messages.Listen(state, entry, handler)
+	end
+	function profile.OnSessionEnd(_self: Types.ProfileSession, callback: (string) -> ())
+		assert(type(callback) == "function", "expected a callback")
+		if entry._endReason then
+			notify(callback, entry._endReason)
+		else
+			entry._listeners[callback] = true
+		end
+		return function()
+			entry._listeners[callback] = nil
+		end
+	end
+	state._profiles[key] = entry
+	return table.freeze(profile)
+end
+
+function Profiles.Flush(state: Types.State, keys: { string }): string?
+	for _, key in ipairs(keys) do
+		local entry = state._profiles[key]
+		if entry then
+			if entry._busy then
+				return "Busy"
+			end
+			if not entry._profile:IsActive() then
+				return "SessionLost"
+			end
+			if Profiles.IsDirty(entry) then
+				local success, reason = entry._profile:SaveAsync()
+				if not success then
+					return reason or "Conflict"
+				end
+			end
+		end
+	end
+	return nil
+end
+
+function Profiles.Sync(state: Types.State, keys: { string })
+	for _, key in ipairs(keys) do
+		local entry = state._profiles[key]
+		if entry and not entry._busy then
+			local ok, success, reason = pcall(entry._profile.RefreshAsync, entry._profile)
+			if not ok or (not success and reason ~= "Busy") then
+				warn("Accord profile refresh failed", key, reason or success)
+			end
+		end
+	end
+end
+
+function Profiles.Observe(state: Types.State, key: string, id: string, decision: Types.Transaction)
+	local entry = state._profiles[key]
+	if not entry or entry._watching == id then
+		return
+	end
+	if decision.Status == "Committed" then
+		Profiles.Sync(state, { key })
+		return
+	end
+	local backend = state._backend
+	local defer = backend.Defer
+	if not defer or decision.Status ~= "Preparing" then
+		return
+	end
+	entry._watching = id
+	defer(function()
+		while entry._watching == id and not entry._endReason do
+			backend.Wait(state._poll)
+			if entry._endReason or entry._watching ~= id then
+				return
+			end
+			local ok, latest = pcall(Decisions.Lookup, state, id)
+			if not ok or not latest or latest.Status ~= "Preparing" then
+				entry._watching = nil
+				if ok and latest and latest.Status == "Committed" then
+					Profiles.Sync(state, { key })
+				end
+				return
+			end
+		end
+	end)
+end
+
+return Profiles

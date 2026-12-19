@@ -1,0 +1,23 @@
+--!strict
+
+local Engine = require("./src/Engine")
+local Fake = require("./tests/Fake")
+local Harness = require("./tests/Harness")
+local runCases = require("./tests/Cases/EngineTest")
+
+local context = Harness.New(Engine, Fake)
+runCases(context)
+local runHardening = require("./tests/Cases/HardeningTest")
+runHardening(context)
+local runHandoff = require("./tests/Cases/HandoffTest")
+runHandoff(context)
+local runParallel = require("./tests/Cases/ParallelTest")
+runParallel(context)
+local runProfiles = require("./tests/Cases/ProfileTest")
+runProfiles(context)
+local runAcquisition = require("./tests/Cases/AcquisitionTest")
+runAcquisition(context)
+local runStore = require("./tests/Cases/StoreTest")
+runStore(context, require("./src/Mock"), require("./src/Monitor"))
+local totals = context.Summary()
+assert(totals.Failed == 0, "test failures")

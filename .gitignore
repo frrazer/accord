@@ -1,0 +1,11 @@
+/dist/
+/site/
+/.cache/
+/Packages/
+/ServerPackages/
+/roblox.yml
+/sourcemap.json
+*.rbxl.lock
+*.rbxlx.lock
+/globalTypes.d.luau
+/HANDOFF.md

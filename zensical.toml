@@ -1,0 +1,78 @@
+[project]
+site_name = "Accord"
+repo_url = "https://github.com/frrazer/accord"
+repo_name = "frrazer/accord"
+site_description = "Server-side Roblox profiles, autosaving, and recoverable transactions with Accord."
+docs_dir = "docs"
+site_dir = "site"
+use_directory_urls = false
+extra_css = ["assets/accord.css"]
+nav = [
+  { "Overview" = "index.md" },
+  { "Get started" = "quickstart.md" },
+  { "Guides" = [
+    { "Player profiles" = "guides/profiles.md" },
+    { "Trades and recovery" = "guides/trades.md" },
+    { "Profile messages" = "guides/messages.md" },
+    { "Offline edits and backups" = "guides/backups.md" },
+    { "Schema migrations" = "guides/migrations.md" },
+  ] },
+  { "Reference" = [
+    { "Store and session API" = "reference/profiles.md" },
+    { "Transaction API" = "reference/transactions.md" },
+    { "Options and defaults" = "reference/options.md" },
+  ] },
+  { "Operations" = [
+    { "Troubleshooting" = "operations/troubleshooting.md" },
+    { "Security and rollout" = "operations/rollout.md" },
+    { "Performance and testing" = "operations/testing.md" },
+  ] },
+]
+
+[project.theme]
+custom_dir = "overrides"
+language = "en"
+variant = "modern"
+logo = "assets/accord.svg"
+favicon = "assets/accord.svg"
+font = false
+features = [
+  "content.code.copy",
+  "content.code.select",
+  "navigation.footer",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Use light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Use dark mode"
+
+[project.plugins.search]
+[project.plugins.offline]
+
+[project.extra]
+polyfills = [{ path = "assets/iframe-worker/shim.js", type = "text/javascript" }]
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
