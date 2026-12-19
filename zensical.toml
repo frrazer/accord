@@ -6,7 +6,6 @@ repo_name = "frrazer/accord"
 site_description = "Server-side Roblox profiles, autosaving, and recoverable transactions with Accord."
 docs_dir = "docs"
 site_dir = "site"
-use_directory_urls = false
 extra_css = ["assets/accord.css"]
 nav = [
   { "Overview" = "index.md" },
@@ -59,10 +58,7 @@ toggle.icon = "lucide/moon"
 toggle.name = "Use dark mode"
 
 [project.plugins.search]
-[project.plugins.offline]
 
-[project.extra]
-polyfills = [{ path = "assets/iframe-worker/shim.js", type = "text/javascript" }]
 
 [project.markdown_extensions]
 admonition = {}

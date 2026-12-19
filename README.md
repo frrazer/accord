@@ -2,7 +2,7 @@
 
 A server-only Roblox DataStore library. Player profiles with autosaving and session locking, plus transactions that span multiple profiles and survive crashes.
 
-**[Documentation](https://frrazer.github.io/accord/)** · [Quickstart](https://frrazer.github.io/accord/quickstart.html) · [API reference](https://frrazer.github.io/accord/reference/profiles.html)
+**[Documentation](https://frrazer.github.io/accord/)** · [Quickstart](https://frrazer.github.io/accord/quickstart/) · [API reference](https://frrazer.github.io/accord/reference/profiles/)
 
 > Accord is in beta. Try it with `Accord.Mock` or a test experience before using it on real player data.
 

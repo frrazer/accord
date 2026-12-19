@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uvx zensical@0.1.7 build --clean --strict
+      - run: cd docs && find . -name "*.md" -exec cp --parents {} ../site/ +
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -1,0 +1,29 @@
+# Accord
+
+> Server-only Roblox DataStore library. Player profiles with autosaving and session locking, plus transactions that span multiple profiles and survive crashes.
+
+Every page is also served as Markdown. Replace the trailing slash of a page URL with `.md`.
+
+## Get started
+
+- [Quickstart](https://frrazer.github.io/accord/quickstart.md): Install with Wally and run a transfer in Studio
+
+## Guides
+
+- [Player profiles](https://frrazer.github.io/accord/guides/profiles.md): Load, edit, autosave and release player data
+- [Trades and recovery](https://frrazer.github.io/accord/guides/trades.md): Multi-profile transactions and crash recovery
+- [Profile messages](https://frrazer.github.io/accord/guides/messages.md): Queue messages for offline or remote players
+- [Offline edits and backups](https://frrazer.github.io/accord/guides/backups.md): Edit unloaded profiles and restore versions
+- [Schema migrations](https://frrazer.github.io/accord/guides/migrations.md): Change the shape of saved data
+
+## Reference
+
+- [Store and session API](https://frrazer.github.io/accord/reference/profiles.md)
+- [Transaction API](https://frrazer.github.io/accord/reference/transactions.md)
+- [Options and defaults](https://frrazer.github.io/accord/reference/options.md)
+
+## Operations
+
+- [Troubleshooting](https://frrazer.github.io/accord/operations/troubleshooting.md)
+- [Security and rollout](https://frrazer.github.io/accord/operations/rollout.md)
+- [Performance and testing](https://frrazer.github.io/accord/operations/testing.md)
