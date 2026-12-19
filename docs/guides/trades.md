@@ -11,41 +11,58 @@ Use a transaction when two or more changes must stand or fall together. A transf
 
 ## Transfer coins
 
-The following helper belongs in a server ModuleScript. The caller supplies two loaded sessions and an ID that it can recover after a restart.
+Pass the ID, both profile keys and a callback that edits the drafts. `sender` and `recipient` are loaded sessions, and `id` is one you can recover after a restart.
 
-```lua title="Transfer.luau"
---!strict
-
-local ServerStorage = game:GetService("ServerStorage")
-local Accord = require(ServerStorage.ServerPackages.Accord)
-
-local function transfer(
-	store: Accord.Store,
-	id: string,
-	sender: Accord.ProfileSession,
-	recipient: Accord.ProfileSession,
-	amount: number
-): Accord.Result
-	assert(sender:IsActive() and recipient:IsActive())
-	assert(sender.Key ~= recipient.Key)
-	assert(amount > 0 and amount < math.huge and amount % 1 == 0)
-	local keys = { sender.Key, recipient.Key }
-	return store:TransactionAsync(id, keys, function(drafts)
-		local from = drafts[sender.Key]
-		local to = drafts[recipient.Key]
-		if from.Coins < amount then
-			return false
-		end
-		from.Coins -= amount
-		to.Coins += amount
-		return true
-	end, sender.Token)
-end
-
-return transfer
+```lua
+local keys = { sender.Key, recipient.Key }
+local result = store:TransactionAsync(id, keys, function(drafts)
+	local from = drafts[sender.Key]
+	local to = drafts[recipient.Key]
+	if from.Coins < amount then
+		return false
+	end
+	from.Coins -= amount
+	to.Coins += amount
+	return true
+end, sender.Token)
 ```
 
-Call the helper through `pcall`. Only `result.Status == "Committed"` means the transfer succeeded. Clean local sessions refresh after commit. The remote owner may learn the outcome later. Use `RefreshAsync()` before relying on a remote result.
+Return `false` to abort. Nothing changes unless every profile commits.
+
+??? example "Full helper with input checks"
+    ```lua title="Transfer.luau"
+    --!strict
+
+    local ServerStorage = game:GetService("ServerStorage")
+    local Accord = require(ServerStorage.ServerPackages.Accord)
+
+    local function transfer(
+    	store: Accord.Store,
+    	id: string,
+    	sender: Accord.ProfileSession,
+    	recipient: Accord.ProfileSession,
+    	amount: number
+    ): Accord.Result
+    	assert(sender:IsActive() and recipient:IsActive())
+    	assert(sender.Key ~= recipient.Key)
+    	assert(amount > 0 and amount < math.huge and amount % 1 == 0)
+    	local keys = { sender.Key, recipient.Key }
+    	return store:TransactionAsync(id, keys, function(drafts)
+    		local from = drafts[sender.Key]
+    		local to = drafts[recipient.Key]
+    		if from.Coins < amount then
+    			return false
+    		end
+    		from.Coins -= amount
+    		to.Coins += amount
+    		return true
+    	end, sender.Token)
+    end
+
+    return transfer
+    ```
+
+Wrap the call in `pcall`. Only `result.Status == "Committed"` means the transfer succeeded. Clean local sessions refresh after commit. The remote owner may learn the outcome later. Use `RefreshAsync()` before relying on a remote result.
 
 !!! warning "Keep the callback pure"
     Change only the draft tables and return a boolean. Do not yield, fire remotes, grant items outside the drafts, or make another DataStore request inside the callback. Multiple callers can compute proposals. Only one decision wins.

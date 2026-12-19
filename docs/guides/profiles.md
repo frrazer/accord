@@ -14,41 +14,68 @@ local ServerStorage = game:GetService("ServerStorage")
 local Accord = require(ServerStorage.ServerPackages.Accord)
 
 local store = Accord.Mock("PlayerData", {
-	Template = { Coins = 0, Items = {}, Settings = { Music = true } },
-	AutoSaveSeconds = 60,
+	Template = { Coins = 0, Items = {} },
 })
-local loading: { [Player]: boolean } = {}
 
-local function load(player: Player)
-	if loading[player] then
+Players.PlayerAdded:Connect(function(player)
+	local profile = store:StartPlayerSessionAsync(player)
+	if not profile then
+		player:Kick("Your data could not be loaded. Please rejoin.")
 		return
 	end
-	loading[player] = true
-	local ok, profile, reason = pcall(store.StartPlayerSessionAsync, store, player)
-	loading[player] = nil
-	if not ok or not profile then
-		warn("Profile unavailable", reason or profile)
-		if player.Parent == Players and reason ~= "PlayerLeft" then
-			player:Kick("Your data could not be loaded. Please rejoin.")
-		end
-		return
-	end
-	profile:OnSessionEnd(function(why)
-		if why ~= "Closed" and player.Parent == Players then
-			player:Kick("Your data session ended. Please rejoin.")
-		end
-	end)
-	if profile:IsActive() then
-		profile:Reconcile()
-		print(player.Name, profile.Data.Coins)
-	end
-end
-
-Players.PlayerAdded:Connect(load)
-for _, player in ipairs(Players:GetPlayers()) do
-	task.spawn(load, player)
-end
+	profile:Reconcile()
+	profile.Data.Coins += 10
+end)
 ```
+
+That is the whole lifecycle. Accord autosaves every 60 seconds, then saves and releases the lock when the player leaves or the server shuts down.
+
+??? example "Production version with error handling"
+    This adds `pcall`, a guard against double loading, a kick when the session ends early, and support for players who joined before the script ran.
+
+    ```lua title="ServerScriptService/Players.server.luau"
+    --!strict
+
+    local Players = game:GetService("Players")
+    local ServerStorage = game:GetService("ServerStorage")
+    local Accord = require(ServerStorage.ServerPackages.Accord)
+
+    local store = Accord.Mock("PlayerData", {
+    	Template = { Coins = 0, Items = {}, Settings = { Music = true } },
+    	AutoSaveSeconds = 60,
+    })
+    local loading: { [Player]: boolean } = {}
+
+    local function load(player: Player)
+    	if loading[player] then
+    		return
+    	end
+    	loading[player] = true
+    	local ok, profile, reason = pcall(store.StartPlayerSessionAsync, store, player)
+    	loading[player] = nil
+    	if not ok or not profile then
+    		warn("Profile unavailable", reason or profile)
+    		if player.Parent == Players and reason ~= "PlayerLeft" then
+    			player:Kick("Your data could not be loaded. Please rejoin.")
+    		end
+    		return
+    	end
+    	profile:OnSessionEnd(function(why)
+    		if why ~= "Closed" and player.Parent == Players then
+    			player:Kick("Your data session ended. Please rejoin.")
+    		end
+    	end)
+    	if profile:IsActive() then
+    		profile:Reconcile()
+    		print(player.Name, profile.Data.Coins)
+    	end
+    end
+
+    Players.PlayerAdded:Connect(load)
+    for _, player in ipairs(Players:GetPlayers()) do
+    	task.spawn(load, player)
+    end
+    ```
 
 `StartPlayerSessionAsync` uses `"User_" .. player.UserId`. A new profile receives its own copy of the template. `Reconcile()` fills missing string fields recursively. It preserves false values, existing arrays and other saved fields. Use a [migration](migrations.md) for renames or type changes.
 
