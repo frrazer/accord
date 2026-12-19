@@ -31,6 +31,8 @@ A `ProfileSession` contains `Key`, `Token` and `Data`. Keep the token on the ser
 | `profile:RefreshAsync(discardChanges?)` | `boolean, string?` | Refresh from committed data. Pass true only to intentionally discard edits. |
 | `profile:EndSessionAsync()` | `boolean, string?` | Save and release the session. |
 | `profile:OnSessionEnd(callback)` | Disconnect function | Receive `Closed`, `SessionLost` or `SaveFailed`. A late subscriber receives the existing reason. |
+| `profile:OnSave(callback)` | Disconnect function | Runs `callback(closing)` just before every save attempt, including the final one. Edits made here are saved. Must not yield. |
+| `profile:OnRefresh(callback)` | Disconnect function | Runs after committed data, such as a trade, replaces the session's data. Use it to re-send state to clients. |
 | `profile:OnMessage(handler)` | Disconnect function | Set one handler receiving `(id, data)` and returning a boolean. |
 
 ## Direct writes with raw tokens

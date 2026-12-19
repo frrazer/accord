@@ -19,6 +19,15 @@ local function notify(callback: (string) -> (), reason: string)
 	end
 end
 
+local function announce(listeners: { [any]: boolean }, value: boolean?)
+	for callback in pairs(listeners) do
+		local ok, failure = pcall(callback, value)
+		if not ok then
+			warn("Accord profile listener failed", failure)
+		end
+	end
+end
+
 function Profiles.Finish(state: Types.State, entry: Types.Managed, reason: string)
 	if entry._endReason then
 		return
@@ -45,6 +54,8 @@ function Profiles.Finish(state: Types.State, entry: Types.Managed, reason: strin
 		end
 	end
 	table.clear(entry._listeners)
+	table.clear(entry._saving)
+	table.clear(entry._refreshed)
 end
 
 local function reconcile(data: Types.Profile, template: Types.Profile)
@@ -88,12 +99,14 @@ local function refresh(state: Types.State, entry: Types.Managed, discard: boolea
 		end
 		entry._baseline = Validation.Copy(row.Data)
 		entry._version = row.Version
+		announce(entry._refreshed)
 	end
 	return true, nil
 end
 
 local function save(state: Types.State, entry: Types.Managed, closing: boolean): (boolean, string?)
 	local profile = entry._profile
+	announce(entry._saving, closing)
 	local dirty = Profiles.IsDirty(entry)
 	if not dirty and not closing then
 		return refresh(state, entry, false)
@@ -195,6 +208,8 @@ function Profiles.Attach(
 		_busy = false,
 		_ending = false,
 		_listeners = {},
+		_saving = {},
+		_refreshed = {},
 	}
 	function profile.IsActive(_self: Types.ProfileSession)
 		return not entry._ending
@@ -228,6 +243,24 @@ function Profiles.Attach(
 		end
 		return function()
 			entry._listeners[callback] = nil
+		end
+	end
+	function profile.OnSave(_self: Types.ProfileSession, callback: (boolean) -> ())
+		assert(type(callback) == "function", "expected a callback")
+		if not entry._endReason then
+			entry._saving[callback] = true
+		end
+		return function()
+			entry._saving[callback] = nil
+		end
+	end
+	function profile.OnRefresh(_self: Types.ProfileSession, callback: () -> ())
+		assert(type(callback) == "function", "expected a callback")
+		if not entry._endReason then
+			entry._refreshed[callback] = true
+		end
+		return function()
+			entry._refreshed[callback] = nil
 		end
 	end
 	state._profiles[key] = entry

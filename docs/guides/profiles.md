@@ -99,6 +99,24 @@ end
 
 Never replace the session's `Data` property. Edit its fields. Refreshes preserve the root table but can replace nested tables, so avoid keeping an inventory reference across a yield.
 
+## React to saves and trades
+
+Two hooks cover the moments when Accord touches the data itself.
+
+```lua
+profile:OnSave(function(closing)
+	if closing then
+		profile.Data.LastSeenAt = os.time()
+	end
+end)
+
+profile:OnRefresh(function()
+	sendToClient(player, profile.Data)
+end)
+```
+
+`OnSave` runs just before each save attempt. `closing` is true for the final save when the session ends, which can run more than once if that save is retried. `OnRefresh` runs when a committed change from outside, such as a trade, replaces the session's data. Nested tables are new after a refresh, so re-read them.
+
 ## When progress becomes durable
 
 | Event | What Accord does |

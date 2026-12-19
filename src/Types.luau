@@ -32,6 +32,8 @@ export type ProfileSession = {
 	RefreshAsync: (self: ProfileSession, discardChanges: boolean?) -> (boolean, string?),
 	EndSessionAsync: (self: ProfileSession) -> (boolean, string?),
 	OnSessionEnd: (self: ProfileSession, callback: (string) -> ()) -> () -> (),
+	OnSave: (self: ProfileSession, callback: (closing: boolean) -> ()) -> () -> (),
+	OnRefresh: (self: ProfileSession, callback: () -> ()) -> () -> (),
 	OnMessage: (self: ProfileSession, handler: MessageHandler) -> Disconnect,
 }
 export type Managed = {
@@ -49,6 +51,8 @@ export type Managed = {
 	_delivering: boolean?,
 	_endReason: string?,
 	_listeners: { [(string) -> ()]: boolean },
+	_saving: { [(boolean) -> ()]: boolean },
+	_refreshed: { [() -> ()]: boolean },
 }
 export type Result = {
 	CommittedProfiles: { [string]: Profile }?,
