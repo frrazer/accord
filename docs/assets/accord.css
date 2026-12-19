@@ -113,10 +113,17 @@ body[data-md-color-scheme] {
 .md-typeset h1 { font-size: 2.3em; margin-block-end: .6em; }
 .md-typeset h2 { scroll-margin-top: 5rem; }
 .md-typeset table:not([class]) { font-variant-numeric: tabular-nums; }
-.md-typeset .highlight, .md-typeset pre > code {
+.md-typeset .highlight {
+  margin: 1.1em 0;
+  border: 1px solid var(--border);
   border-radius: 10px;
+  background: var(--md-code-bg-color);
+  overflow: hidden;
 }
-.md-typeset .highlight { border: 1px solid var(--border); overflow: hidden; }
+.md-typeset .highlight pre, .md-typeset .highlight span.filename { margin: 0; }
+.md-typeset .highlight span.filename { border-radius: 0; border-bottom: 1px solid var(--border); }
+.md-typeset .highlight pre > code { border-radius: 0; }
+.md-typeset :not(.highlight) > pre > code { border-radius: 10px; }
 .md-nav__link.md-nav__link--active { color: var(--accent); font-weight: 620; }
 body:has(.home) .md-grid { max-width: 1200px; }
 .md-main__inner:has(.home) { margin-top: 0; }
