@@ -160,10 +160,17 @@ function Decisions.Resolve(state: Types.State, row: Types.Record): Types.Transac
 	return Records.Remember(state, id, result)
 end
 
-function Decisions.Snapshot(state: Types.State, key: string): (Types.Record?, string?)
+function Decisions.Snapshot(
+	state: Types.State,
+	key: string,
+	inspect: ((Types.Record) -> ())?
+): (Types.Record?, string?)
 	local row = Records.Get(state, key)
 	if not row then
 		return nil, "Missing"
+	end
+	if inspect then
+		inspect(row)
 	end
 	if row.Pending then
 		local decision = Decisions.Resolve(state, row)

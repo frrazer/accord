@@ -40,6 +40,7 @@ export type Managed = {
 	_profile: ProfileSession,
 	_baseline: Profile,
 	_version: number,
+	_uncertain: { [string]: number },
 	_expires: number,
 	_nextSave: number,
 	_watching: string?,

@@ -10,7 +10,7 @@ A server-only Roblox DataStore library. Player profiles with autosaving and sess
 
 ```toml
 [server-dependencies]
-Accord = "frrazer/accord@0.2.0"
+Accord = "frrazer/accord@0.2.1"
 ```
 
 Run `wally install` and map `ServerPackages` into `ServerStorage`.

@@ -9,6 +9,7 @@ local runCases = require(script.Parent.Cases.EngineTest)
 local runHardening = require(script.Parent.Cases.HardeningTest)
 local runHandoff = require(script.Parent.Cases.HandoffTest)
 local runProfiles = require(script.Parent.Cases.ProfileTest)
+local runLostReplies = require(script.Parent.Cases.LostReplyTest)
 local runAcquisition = require(script.Parent.Cases.AcquisitionTest)
 local runStore = require(script.Parent.Cases.StoreTest)
 
@@ -30,6 +31,9 @@ return function(filter: string?, timeout: number?)
 	end
 	if not filter or string.find("ProfileTest", filter, 1, true) then
 		runProfiles(context)
+	end
+	if not filter or string.find("LostReplyTest", filter, 1, true) then
+		runLostReplies(context)
 	end
 	if not filter or string.find("AcquisitionTest", filter, 1, true) then
 		runAcquisition(context)
