@@ -41,6 +41,7 @@ export type Managed = {
 	_baseline: Profile,
 	_version: number,
 	_uncertain: { [string]: number },
+	_hooked: { Before: Profile, After: Profile }?,
 	_expires: number,
 	_nextSave: number,
 	_watching: string?,

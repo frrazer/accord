@@ -171,6 +171,61 @@ return function(context: any)
 		disconnect()
 	end)
 
+	for _, parallel in ipairs({ false, true }) do
+		for _, action in ipairs({ "save", "refresh", "leave", "edit" }) do
+			local name = ("hook edits during a trade do not block %s, parallel %s"):format(
+				action,
+				tostring(parallel)
+			)
+			test(name, function()
+				local world = context.Fake.New(context.Engine)
+				local options = { Template = { Coins = 10 }, ParallelTransactions = parallel }
+				local store, other = world:Server("Main", options), world:Server("Other", options)
+				local profile = store:StartSessionAsync("Alice")
+				other:StartSessionAsync("Bob")
+				local count, ended = 0, ""
+				profile:OnSave(function()
+					count += 1
+					profile.Data.Saves = count
+				end)
+				profile:OnSessionEnd(function(reason: string)
+					ended = reason
+				end)
+				local hasOverlapped = false
+				world.AfterWrite = function(key: string)
+					if key == "p:Alice" and world.Rows[key].Pending and not hasOverlapped then
+						hasOverlapped = true
+						local ok, reason = profile:SaveAsync()
+						equal(ok, false)
+						equal(reason, "Busy")
+					end
+				end
+				equal(other:TransactionAsync("trade", { "Alice", "Bob" }, trade).Status, "Committed")
+				equal(hasOverlapped, true)
+				if action == "edit" then
+					profile.Data.Coins = 50
+					local ok, reason = profile:SaveAsync()
+					equal(ok, false)
+					equal(reason, "Conflict")
+					equal(profile.Data.Coins, 50)
+					return
+				elseif action == "save" then
+					equal(profile:SaveAsync(), true)
+					equal(profile.Data.Saves, count)
+				elseif action == "refresh" then
+					equal(profile:RefreshAsync(), true)
+				end
+				store:DrainAsync(profile, true)
+				equal(ended, "Closed")
+				equal(world.Rows["p:Alice"].Owner, nil)
+				local saved = other:ReadAsync("Alice")
+				equal(saved.Saves, count)
+				equal(saved.Coins + other:ReadAsync("Bob").Coins, 20)
+				assert(saved.Coins ~= 10, "trade was overwritten")
+			end)
+		end
+	end
+
 	test("refresh listeners run only when committed data replaces the draft", function()
 		local world, store, alice = setup()
 		local second = world:Server("Other")
