@@ -71,13 +71,40 @@ local function reconcile(data: Types.Profile, template: Types.Profile)
 end
 
 function Profiles.IsDirty(entry: Types.Managed): boolean
-	return not Handoff.Matches(entry._baseline, entry._profile.Data)
+	return next(entry._uncertain) ~= nil or not Handoff.Matches(entry._baseline, entry._profile.Data)
+end
+
+local function settle(entry: Types.Managed, data: Types.Profile, version: number)
+	entry._baseline = data
+	entry._version = version
+	for marker, attempted in pairs(entry._uncertain) do
+		if attempted <= version then
+			entry._uncertain[marker] = nil
+		end
+	end
+end
+
+local function recognise(entry: Types.Managed, stored: Types.Record)
+	local marker = stored.LastUpdate
+	if marker and entry._uncertain[marker] == stored.Version then
+		settle(entry, Validation.Copy(stored.Data), stored.Version)
+	end
+end
+
+local function forget(entry: Types.Managed, row: Types.Record)
+	for marker, attempted in pairs(entry._uncertain) do
+		if attempted == row.Version and marker ~= row.LastUpdate then
+			entry._uncertain[marker] = nil
+		end
+	end
 end
 
 local function refresh(state: Types.State, entry: Types.Managed, discard: boolean): (boolean, string?)
 	local profile = entry._profile
-	local before = if discard then Validation.Copy(profile.Data) else entry._baseline
-	local row, reason = Decisions.Snapshot(state, profile.Key)
+	local before = if discard then Validation.Copy(profile.Data) else nil
+	local row, reason = Decisions.Snapshot(state, profile.Key, function(stored)
+		recognise(entry, stored)
+	end)
 	if not row then
 		return false, reason
 	end
@@ -88,7 +115,9 @@ local function refresh(state: Types.State, entry: Types.Managed, discard: boolea
 	then
 		return false, "SessionLost"
 	end
-	if not Handoff.Matches(before, profile.Data) then
+	forget(entry, row)
+	local isEdited = if before then not Handoff.Matches(before, profile.Data) else Profiles.IsDirty(entry)
+	if isEdited then
 		return false, "Conflict"
 	end
 	if discard or row.Version ~= entry._version then
@@ -97,8 +126,7 @@ local function refresh(state: Types.State, entry: Types.Managed, discard: boolea
 		for key, value in pairs(copy) do
 			profile.Data[key] = value
 		end
-		entry._baseline = Validation.Copy(row.Data)
-		entry._version = row.Version
+		settle(entry, Validation.Copy(row.Data), row.Version)
 		announce(entry._refreshed)
 	end
 	return true, nil
@@ -114,8 +142,12 @@ local function save(state: Types.State, entry: Types.Managed, closing: boolean):
 	local snapshot = if dirty then Validation.Copy(profile.Data) else nil
 	local marker = state._backend.Guid()
 	local reason = "SessionLost"
-	local function write(row: any)
+	local function write(row: any, stored: any)
 		reason = "SessionLost"
+		if stored then
+			recognise(entry, stored)
+			forget(entry, row)
+		end
 		if
 			not row
 			or not row.Owner
@@ -125,6 +157,9 @@ local function save(state: Types.State, entry: Types.Managed, closing: boolean):
 			return nil
 		end
 		if dirty then
+			if row.LastUpdate == marker then
+				return nil
+			end
 			if row.Pending or row.Version ~= entry._version then
 				reason = if row.Pending then "Busy" else "Conflict"
 				return nil
@@ -132,6 +167,7 @@ local function save(state: Types.State, entry: Types.Managed, closing: boolean):
 			row.Data = snapshot
 			row.Version += 1
 			row.LastUpdate = marker
+			entry._uncertain[marker] = row.Version
 		end
 		if closing then
 			row.Owner = nil
@@ -145,13 +181,16 @@ local function save(state: Types.State, entry: Types.Managed, closing: boolean):
 			row = Records.Update(state, profile.Key, write, closing)
 		end
 	end
-	if row and dirty and row.LastUpdate == marker then
-		entry._baseline = snapshot
-		entry._version = row.Version
+	if row and snapshot and row.LastUpdate == marker then
+		settle(entry, snapshot, row.Version)
 		return true, nil
 	end
-	if closing and not dirty and row and not row.Owner then
+	local isSaved = not dirty or not Profiles.IsDirty(entry)
+	if closing and isSaved and row and not row.Owner then
 		return true, nil
+	end
+	if dirty and isSaved and reason == "Conflict" then
+		return save(state, entry, closing)
 	end
 	return false, reason
 end
@@ -205,6 +244,7 @@ function Profiles.Attach(
 		_nextSave = state._backend.Now() + state._autoSave,
 		_version = row.Version,
 		_baseline = Validation.Copy(row.Data),
+		_uncertain = {},
 		_busy = false,
 		_ending = false,
 		_listeners = {},

@@ -66,7 +66,7 @@ end
 function Records.Update(
 	state: Types.State,
 	key: string,
-	transform: (any) -> any,
+	transform: (any, any) -> any,
 	isUrgent: boolean?,
 	stop: (() -> string?)?
 ): any
@@ -78,12 +78,10 @@ function Records.Update(
 		flight.HasOverlap = true
 	end
 	state._cache[key] = nil
-	local isSuccessful, result = pcall(state._backend.Update, "p:" .. key, function(row: any)
-		local decision = row and row.Pending and state._decisions[row.Pending]
-		if decision then
-			row = Records.Fold(row, decision, key)
-		end
-		return transform(row)
+	local isSuccessful, result = pcall(state._backend.Update, "p:" .. key, function(stored: any)
+		local decision = stored and stored.Pending and state._decisions[stored.Pending]
+		local row = if decision then Records.Fold(stored, decision, key) else stored
+		return transform(row, stored)
 	end, isUrgent, stop)
 	flight.Count -= 1
 	if flight.Count == 0 then

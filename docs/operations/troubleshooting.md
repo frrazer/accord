@@ -18,7 +18,9 @@ Never load an empty replacement after an uncertain request. Doing so risks overw
 
 ## Saving and trading
 
-**A save returned `Conflict`.** Stop editing. Read the committed profile and compare it with the draft. `RefreshAsync(true)` discards local edits. Use it only after deciding what to preserve.
+**A save threw an error.** The write may have landed without a reply. Keep the session open and save again. Autosave retries by itself. Accord recognizes its own earlier write and never treats another write as its own.
+
+**A save returned `Conflict`.** Something else changed the profile. Stop editing. Read the committed profile and compare it with the draft. `RefreshAsync(true)` discards local edits. Use it only after deciding what to preserve.
 
 **The session ended.** `Closed` means normal closure. For `SessionLost`, stop gameplay writes immediately. A `SaveFailed` event on departure means the last draft may not have persisted. Investigate the associated failure and allow any remaining lease to expire.
 

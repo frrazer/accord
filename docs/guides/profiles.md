@@ -123,6 +123,7 @@ end)
 | --- | --- |
 | Normal play | Checks every 60 seconds by default and writes changed data. |
 | Manual checkpoint | `profile:SaveAsync()` saves the current draft. Edits during the write remain dirty. |
+| Save with a lost reply | The call throws, but the write may have landed. The draft counts as unsaved until a later save or refresh confirms it. |
 | Trade | Flushes pending local edits before proposing the trade. These edits survive an aborted trade. |
 | Player leaves | Attempts to save and release the lease in one conditional write. |
 | Graceful shutdown | Attempts to close managed sessions concurrently within the shutdown window. |
@@ -146,3 +147,5 @@ Use `store:StartSessionAsync("Guild_42", { Members = {} })` for records without 
 ## When a save conflicts
 
 If another transaction changes a profile after you edit it, the save can return `false, "Conflict"`. Stop editing and compare the draft with `store:ReadAsync(profile.Key)`. Keep a copy of any change you can independently verify. Only then use `profile:RefreshAsync(true)` to discard the draft and load committed data. Reapply validated changes individually. Copying back the whole inventory can reverse a completed trade.
+
+A save whose reply was lost is not a conflict. The next save recognizes its own earlier write and carries on. With `ParallelTransactions`, trades from other servers can finish before the save is confirmed. The save can then still return `Conflict`.

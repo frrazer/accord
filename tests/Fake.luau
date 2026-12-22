@@ -158,6 +158,16 @@ function Fake.New(Engine: any)
 						row = change(clone(self.Rows[key]))
 					end
 				end
+				if row and self.Late then
+					local late, base = self.Late, self.Rows[key]
+					self.Late = nil
+					late(function()
+						if self.Rows[key] == base then
+							self.Rows[key] = clone(row)
+						end
+					end)
+					error("lost response", 0)
+				end
 				if row then
 					self.Rows[key] = clone(row)
 					if self.TrackHistory and key:sub(1, 2) == "p:" then

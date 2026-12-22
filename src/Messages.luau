@@ -21,7 +21,9 @@ local function deliver(state: Types.State, key: string, entry: Types.Managed, ha
 		if not entry._profile:IsActive() or entry._handler ~= handler then
 			break
 		end
-		if not Handoff.Matches(entry._baseline, entry._profile.Data) and not entry._profile:SaveAsync() then
+		local isDirty = next(entry._uncertain) ~= nil
+			or not Handoff.Matches(entry._baseline, entry._profile.Data)
+		if isDirty and not entry._profile:SaveAsync() then
 			break
 		end
 		if not entry._profile:IsActive() then
