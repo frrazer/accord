@@ -1,6 +1,6 @@
 [package]
 name = "frrazer/accord"
-version = "0.2.1"
+version = "0.2.2"
 description = "Server-only Roblox DataStore profiles with autosaving, session locks and recoverable transactions. Beta."
 license = "MIT"
 registry = "https://github.com/UpliftGames/wally-index"

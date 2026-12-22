@@ -8,7 +8,7 @@ Add the dependency to your project's `wally.toml`. If the section already exists
 
 ```toml title="wally.toml"
 [server-dependencies]
-Accord = "frrazer/accord@0.2.1"
+Accord = "frrazer/accord@0.2.2"
 ```
 
 ```sh
