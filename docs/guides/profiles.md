@@ -115,7 +115,7 @@ profile:OnRefresh(function()
 end)
 ```
 
-`OnSave` runs just before each save attempt. `closing` is true for the final save when the session ends, which can run more than once if that save is retried. `OnRefresh` runs when a committed change from outside, such as a trade, replaces the session's data. Nested tables are new after a refresh, so re-read them.
+`OnSave` runs just before each save attempt. `closing` is true for the final save when the session ends, which can run more than once if that save is retried. If a trade changes the profile while a save is waiting, Accord discards the edits made by `OnSave`, loads the trade's result and runs `OnSave` again, so make those edits safe to repeat. `OnRefresh` runs when a committed change from outside, such as a trade, replaces the session's data. Nested tables are new after a refresh, so re-read them.
 
 ## When progress becomes durable
 
