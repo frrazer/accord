@@ -99,6 +99,31 @@ local function forget(entry: Types.Managed, row: Types.Record)
 	end
 end
 
+local function prepare(entry: Types.Managed, closing: boolean)
+	local hooked = entry._hooked
+	entry._hooked = nil
+	if not next(entry._saving) then
+		return
+	end
+	local data = entry._profile.Data
+	local isCopied, before = pcall(Validation.Copy, data)
+	if hooked and Handoff.Matches(hooked.After, data) then
+		before = hooked.Before
+	end
+	announce(entry._saving, closing)
+	if isCopied and not Handoff.Matches(before, data) then
+		entry._hooked = { Before = before, After = Validation.Copy(data) }
+	end
+end
+
+local function isOnlyHooked(entry: Types.Managed): boolean
+	local hooked = entry._hooked
+	return hooked ~= nil
+		and next(entry._uncertain) == nil
+		and Handoff.Matches(hooked.Before, entry._baseline)
+		and Handoff.Matches(hooked.After, entry._profile.Data)
+end
+
 local function refresh(state: Types.State, entry: Types.Managed, discard: boolean): (boolean, string?)
 	local profile = entry._profile
 	local before = if discard then Validation.Copy(profile.Data) else nil
@@ -117,7 +142,7 @@ local function refresh(state: Types.State, entry: Types.Managed, discard: boolea
 	end
 	forget(entry, row)
 	local isEdited = if before then not Handoff.Matches(before, profile.Data) else Profiles.IsDirty(entry)
-	if isEdited then
+	if isEdited and (row.Version == entry._version or not isOnlyHooked(entry)) then
 		return false, "Conflict"
 	end
 	if discard or row.Version ~= entry._version then
@@ -127,6 +152,7 @@ local function refresh(state: Types.State, entry: Types.Managed, discard: boolea
 			profile.Data[key] = value
 		end
 		settle(entry, Validation.Copy(row.Data), row.Version)
+		entry._hooked = nil
 		announce(entry._refreshed)
 	end
 	return true, nil
@@ -134,7 +160,7 @@ end
 
 local function save(state: Types.State, entry: Types.Managed, closing: boolean): (boolean, string?)
 	local profile = entry._profile
-	announce(entry._saving, closing)
+	prepare(entry, closing)
 	local dirty = Profiles.IsDirty(entry)
 	if not dirty and not closing then
 		return refresh(state, entry, false)
@@ -183,6 +209,7 @@ local function save(state: Types.State, entry: Types.Managed, closing: boolean):
 	end
 	if row and snapshot and row.LastUpdate == marker then
 		settle(entry, snapshot, row.Version)
+		entry._hooked = nil
 		return true, nil
 	end
 	local isSaved = not dirty or not Profiles.IsDirty(entry)
@@ -190,6 +217,13 @@ local function save(state: Types.State, entry: Types.Managed, closing: boolean):
 		return true, nil
 	end
 	if dirty and isSaved and reason == "Conflict" then
+		return save(state, entry, closing)
+	end
+	if reason == "Conflict" and isOnlyHooked(entry) then
+		local isRefreshed, failure = refresh(state, entry, false)
+		if not isRefreshed then
+			return false, failure
+		end
 		return save(state, entry, closing)
 	end
 	return false, reason
